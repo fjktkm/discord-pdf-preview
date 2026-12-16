@@ -23,6 +23,7 @@ import {
 } from './pdf';
 import { t, toLocale } from './i18n';
 import { logger } from './logger';
+import { holdReaction, showResult } from './reactions';
 
 const SELECTION_TIMEOUT_MS = 14 * 60 * 1000;
 
@@ -114,7 +115,15 @@ export const createPdfContextMenuCommand = ({ name, nameLocalizations, isPrivate
 				return;
 			}
 
-			await processAttachment(attachment, createReplySender(message), undefined, log);
+			let succeeded = false;
+			const releaseProcessing = await holdReaction(message, '👀', log);
+			try {
+				await processAttachment(attachment, createReplySender(message), undefined, log);
+				succeeded = true;
+			} finally {
+				await releaseProcessing();
+				await showResult(message, succeeded, log);
+			}
 			await responder.editReply({ content: t(locale, 'CONVERSION_COMPLETED'), components: [] });
 			deleteRepliesAfter(NOTICE_LIFETIME_MS);
 		} catch (error) {

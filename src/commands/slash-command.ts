@@ -15,6 +15,7 @@ import {
 } from '../pdf';
 import { t, toLocale } from '../i18n';
 import { logger } from '../logger';
+import { showResult } from '../reactions';
 
 export = {
 	data: new SlashCommandBuilder()
@@ -69,6 +70,7 @@ export = {
 				return throwAppError('CHANNEL_SEND_UNAVAILABLE');
 			}
 
+			let firstImageMessage: Message | undefined;
 			let pdfMessage: Message | undefined;
 			const sharePdf = async (pdfPath: string): Promise<void> => {
 				if (attachment.size > interaction.attachmentSizeLimit) {
@@ -87,15 +89,24 @@ export = {
 				if (pdfMessage) {
 					return createReplySender(pdfMessage)(files, index);
 				}
-				if (responded) {
+				if (firstImageMessage) {
 					return channel.send({ files });
 				}
-				const sent = await interaction.editReply({ files });
+				firstImageMessage = await interaction.editReply({ files });
 				responded = true;
-				return sent;
+				return firstImageMessage;
 			};
 
-			await processAttachment(attachment, send, sharePdf, log);
+			let succeeded = false;
+			try {
+				await processAttachment(attachment, send, sharePdf, log);
+				succeeded = true;
+			} finally {
+				const target = pdfMessage ?? firstImageMessage;
+				if (target) {
+					await showResult(target, succeeded, log);
+				}
+			}
 			if (!pdfMessage) {
 				log.warn({ sizeBytes: attachment.size, limitBytes: interaction.attachmentSizeLimit }, 'pdf not shared');
 				const notice = await interaction.followUp({ content: t(locale, 'PDF_NOT_SHARED'), flags: MessageFlags.Ephemeral });
