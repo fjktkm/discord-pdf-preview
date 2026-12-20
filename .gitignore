@@ -1,6 +1,12 @@
 .env
+.env.*
+!.env.example
+!.env.sample
 node_modules
 dist/
 .claude/
 logs/
 *.log
+
+docs/.vitepress/dist
+docs/.vitepress/cache

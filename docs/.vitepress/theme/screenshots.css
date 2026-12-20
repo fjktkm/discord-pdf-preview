@@ -1,0 +1,10 @@
+.vp-doc a[href*="/screenshots/"] {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 20px auto 32px;
+  cursor: zoom-in;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--vp-c-divider), 0 4px 14px rgb(0 0 0 / 10%);
+}
