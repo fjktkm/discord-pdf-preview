@@ -18,6 +18,7 @@ function locale(en: boolean) {
   return {
     label: en ? 'English' : '日本語',
     lang: en ? 'en' : 'ja',
+    title: en ? 'PDF Preview: Discord Bot for Previewing PDFs' : 'PDF Preview: Discord で PDF をプレビューしよう',
     description: en ? 'Preview PDFs as images in Discord.' : 'Discord で PDF をページごとの画像に変換する Bot です。',
     themeConfig: {
       nav: [
@@ -60,6 +61,7 @@ export default defineConfig({
   ],
   locales: { ja: locale(false), en: locale(true) },
   themeConfig: {
+    siteTitle: 'PDF Preview',
     logo: '/discord-pdf-preview.png',
     socialLinks: [{ icon: 'github', link: 'https://github.com/fjktkm/discord-pdf-preview' }],
   },
